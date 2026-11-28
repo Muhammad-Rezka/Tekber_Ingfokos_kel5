@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="59.4183" height="58.9566" viewBox="0 0 59.4183 58.9566" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="button 1">
+<path id="Ellipse 3" d="M29.4783 58.9566C37.2964 58.9566 44.7943 55.8508 50.3226 50.3226C55.8508 44.7943 58.9566 37.2964 58.9566 29.4783C58.9566 21.6602 55.8508 14.1622 50.3226 8.63399C44.7943 3.10574 37.2964 1.52225e-06 29.4783 0L29.4783 29.4783L29.4783 58.9566Z" fill="#ACFD04"/>
+<path id="Ellipse 4" d="M29.94 58.9566C22.1219 58.9566 14.624 55.8508 9.09572 50.3226C3.56747 44.7943 0.461734 37.2964 0.461734 29.4783C0.461734 21.6602 3.56747 14.1622 9.09572 8.63399C14.624 3.10574 22.1219 1.52225e-06 29.94 0L29.94 29.4783L29.94 58.9566Z" fill="#ACFD04"/>
+<circle id="Ellipse 2" cx="29.7092" cy="29.5549" r="26.7844" fill="url(#paint0_linear_0_58)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_58" x1="59.9572" y1="29.5549" x2="2.9248" y2="29.5549" gradientUnits="userSpaceOnUse">
+<stop stop-color="#ACFD04"/>
+<stop offset="1" stop-color="#527704"/>
+</linearGradient>
+</defs>
+</svg>
