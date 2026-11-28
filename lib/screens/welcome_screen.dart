@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'authscreen.dart';
-import 'ingfokos_widgets.dart';
+import '../core/theme.dart';
+import '../widgets/glow_background.dart';
+import '../widgets/ingfokos_logo.dart';
+import 'auth_screen.dart';
 
 /// Layar 2: kartu "Welcome to Ingfokos!" dengan tombol panah.
 class WelcomeScreen extends StatelessWidget {

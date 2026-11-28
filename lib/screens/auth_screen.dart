@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'ingfokos_widgets.dart';
+import '../core/theme.dart';
+import '../widgets/belum_tersedia.dart';
+import '../widgets/glow_background.dart';
+import '../widgets/ingfokos_logo.dart';
+import '../widgets/outlined_lime_button.dart';
+import 'sign_up_screen.dart';
 
 /// Layar 3: pilihan Log in / Sign Up.
 class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
-
-  void _belumTersedia(BuildContext context, String fitur) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$fitur belum tersedia')));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +24,14 @@ class AuthScreen extends StatelessWidget {
           SizedBox(height: 74 * s),
           OutlinedLimeButton(
             label: 'Log in',
-            onPressed: () => _belumTersedia(context, 'Log in'),
+            onPressed: () => showBelumTersedia(context, 'Log in'),
           ),
           SizedBox(height: 26 * s),
           OutlinedLimeButton(
             label: 'Sign Up',
-            onPressed: () => _belumTersedia(context, 'Sign Up'),
+            reversed: true,
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SignUpScreen())),
           ),
           const Spacer(flex: 30),
         ],

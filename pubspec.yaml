@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_dotenv: ^6.0.2
+  flutter_svg: ^2.5.1
   supabase_flutter: ^2.18.3
 
 dev_dependencies:
@@ -21,3 +22,11 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/icons/
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist.ttf
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
