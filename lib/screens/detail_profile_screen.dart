@@ -7,6 +7,7 @@ import '../core/validators.dart';
 import '../data/profil_repository.dart';
 import '../models/profil.dart';
 import '../widgets/belum_tersedia.dart';
+import '../widgets/gagal_muat.dart';
 import '../widgets/profil/halaman_profil.dart';
 import '../widgets/profil/kolom_profil.dart';
 import '../widgets/profil/tombol_hijau.dart';
@@ -34,11 +35,18 @@ class _DetailProfileScreenState extends State<DetailProfileScreen> {
   DateTime? _tanggalLahir;
   String? _pekerjaan;
   String? _status;
+  bool _gagalMuat = false;
+  bool _menyimpan = false;
 
   @override
   void initState() {
     super.initState();
-    widget.repository.getProfil().then((p) {
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      final p = await widget.repository.getProfil();
       if (!mounted) return;
       setState(() {
         _profil = p;
@@ -50,7 +58,9 @@ class _DetailProfileScreenState extends State<DetailProfileScreen> {
         _pekerjaan = p.pekerjaan;
         _status = p.status;
       });
-    });
+    } on Exception {
+      if (mounted) setState(() => _gagalMuat = true);
+    }
   }
 
   @override
@@ -100,23 +110,31 @@ class _DetailProfileScreenState extends State<DetailProfileScreen> {
 
   Future<void> _simpan() async {
     final profil = _profil;
-    if (profil == null || !_formKey.currentState!.validate()) return;
+    if (profil == null || _menyimpan || !_formKey.currentState!.validate()) {
+      return;
+    }
     FocusScope.of(context).unfocus();
-    await widget.repository.simpanProfil(
-      profil.copyWith(
-        namaLengkap: _nama.text.trim(),
-        jenisKelamin: _jenisKelamin,
-        tanggalLahir: _tanggalLahir,
-        pekerjaan: _pekerjaan,
-        namaKampus: _kampus.text.trim(),
-        status: _status,
-        kontakDarurat: _kontak.text.trim(),
-      ),
-    );
+    setState(() => _menyimpan = true);
+    try {
+      await widget.repository.simpanProfil(
+        profil.copyWith(
+          namaLengkap: _nama.text.trim(),
+          jenisKelamin: _jenisKelamin,
+          tanggalLahir: _tanggalLahir,
+          pekerjaan: _pekerjaan,
+          namaKampus: _kampus.text.trim(),
+          status: _status,
+          kontakDarurat: _kontak.text.trim(),
+        ),
+      );
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _menyimpan = false);
+      tampilkanPesan(context, 'Profil gagal disimpan. Coba lagi.');
+      return;
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Profil berhasil disimpan')));
+    tampilkanPesan(context, 'Profil berhasil disimpan');
     Navigator.of(context).pop();
   }
 
@@ -125,9 +143,19 @@ class _DetailProfileScreenState extends State<DetailProfileScreen> {
     final s = uiScale(context);
     final jarak = SizedBox(height: 13 * s);
     if (_profil == null) {
-      return const HalamanProfil(
+      return HalamanProfil(
         judul: 'Detail Profile',
-        isi: [Center(child: CircularProgressIndicator(color: kLime))],
+        isi: [
+          if (_gagalMuat)
+            GagalMuat(
+              onCobaLagi: () {
+                setState(() => _gagalMuat = false);
+                _muat();
+              },
+            )
+          else
+            const Center(child: CircularProgressIndicator(color: kLime)),
+        ],
       );
     }
     return HalamanProfil(
@@ -206,7 +234,10 @@ class _DetailProfileScreenState extends State<DetailProfileScreen> {
                   keyboardType: TextInputType.phone,
                 ),
                 SizedBox(height: 22 * s),
-                TombolHijau(label: 'Simpan', onPressed: _simpan),
+                TombolHijau(
+                  label: _menyimpan ? 'Menyimpan...' : 'Simpan',
+                  onPressed: _simpan,
+                ),
               ],
             ),
           ),

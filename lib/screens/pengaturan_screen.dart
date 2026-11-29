@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../data/profil_repository.dart';
 import '../models/privasi.dart';
 import '../widgets/belum_tersedia.dart';
+import '../widgets/gagal_muat.dart';
 import '../widgets/profil/halaman_profil.dart';
 import '../widgets/profil/saklar_privasi.dart';
 
@@ -22,25 +23,57 @@ class PengaturanScreen extends StatefulWidget {
 }
 
 class _PengaturanScreenState extends State<PengaturanScreen> {
-  Map<Privasi, bool> _privasi = {};
+  Map<Privasi, bool>? _privasi;
+  bool _gagalMuat = false;
 
   @override
   void initState() {
     super.initState();
-    widget.repository.getPrivasi().then((p) {
-      if (mounted) setState(() => _privasi = p);
-    });
+    _muat();
   }
 
-  void _ubah(Privasi privasi, bool tampil) {
-    setState(() => _privasi[privasi] = tampil);
-    widget.repository.setPrivasi(privasi, tampil);
+  Future<void> _muat() async {
+    try {
+      final privasi = await widget.repository.getPrivasi();
+      if (mounted) setState(() => _privasi = privasi);
+    } on Exception {
+      if (mounted) setState(() => _gagalMuat = true);
+    }
+  }
+
+  Future<void> _ubah(Privasi privasi, bool tampil) async {
+    setState(() => _privasi![privasi] = tampil);
+    try {
+      await widget.repository.setPrivasi(privasi, tampil);
+    } on Exception {
+      if (!mounted) return;
+      // Kembalikan saklar supaya sama dengan yang tersimpan.
+      setState(() => _privasi![privasi] = !tampil);
+      tampilkanPesan(context, 'Pengaturan gagal disimpan. Coba lagi.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final s = uiScale(context);
     final teks = TextStyle(fontFamily: kFontJakarta, color: Colors.white);
+    final nilai = _privasi;
+    if (nilai == null) {
+      return HalamanProfil(
+        judul: 'Pengaturan',
+        isi: [
+          if (_gagalMuat)
+            GagalMuat(
+              onCobaLagi: () {
+                setState(() => _gagalMuat = false);
+                _muat();
+              },
+            )
+          else
+            const Center(child: CircularProgressIndicator(color: kLime)),
+        ],
+      );
+    }
     return HalamanProfil(
       judul: 'Pengaturan',
       isi: [
@@ -81,7 +114,7 @@ class _PengaturanScreenState extends State<PengaturanScreen> {
                 SizedBox(height: p == Privasi.values.first ? 34 * s : 48 * s),
                 _ItemPrivasi(
                   privasi: p,
-                  nilai: p.wajib || (_privasi[p] ?? true),
+                  nilai: nilai[p]!,
                   onChanged: p.wajib ? null : (v) => _ubah(p, v),
                 ),
               ],
