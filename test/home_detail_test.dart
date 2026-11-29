@@ -37,13 +37,13 @@ void main() {
     }
   });
 
-  testWidgets('Search dan navigasi bawah membuka placeholder', (tester) async {
+  testWidgets('Navigasi bawah membuka Search dan Profil', (tester) async {
     ukuran(tester, const Size(412, 915));
     await tester.pumpWidget(const MaterialApp(home: MainScreen()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
-    expect(find.text('Halaman Search belum tersedia'), findsOneWidget);
+    expect(find.text('Pencarian popular'), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-Profil')));
     await tester.pumpAndSettle();
     expect(find.text('Halaman Profil belum tersedia'), findsOneWidget);

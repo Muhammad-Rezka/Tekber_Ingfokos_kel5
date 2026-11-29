@@ -7,6 +7,7 @@ import '../widgets/kos/kos_bottom_nav.dart';
 import 'detail_kos_screen.dart';
 import 'home_screen.dart';
 import 'placeholder_screen.dart';
+import 'search_screen.dart';
 
 /// Kerangka tiga tab: Home, Search, Profil.
 class MainScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _MainScreenState extends State<MainScreen> {
                   onSearch: () => _pilihTab(1),
                   onOpenKos: _bukaDetail,
                 ),
-                const PlaceholderScreen(judul: 'Search'),
+                SearchScreen(aktif: _tab == 1, onOpenKos: _bukaDetail),
                 const PlaceholderScreen(judul: 'Profil'),
               ],
             ),

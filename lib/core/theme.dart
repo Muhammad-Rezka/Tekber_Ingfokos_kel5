@@ -27,6 +27,7 @@ const Color kCalendarGrid = Color(0xFFF4F4F4);
 const Color kCalendarOther = Color(0xFFD9D9D9);
 const Color kCalendarButton = Color(0xFF3C72DC);
 const Color kNavTop = Color(0xFFAAA8A8);
+const Color kDivider = Color(0x40FFFFFF);
 
 const double kRadiusField = 5.3;
 const double kRadiusCard = 8.7;
