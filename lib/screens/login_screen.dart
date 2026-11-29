@@ -10,6 +10,7 @@ import '../widgets/glow_background.dart';
 import '../widgets/lime_checkbox.dart';
 import '../widgets/outlined_lime_button.dart';
 import '../widgets/social_buttons.dart';
+import 'main_screen.dart';
 import 'sign_up_screen.dart';
 
 /// Layar Log in. Baru validasi isian; belum masuk lewat Supabase.
@@ -36,8 +37,11 @@ class _LoginScreenState extends State<LoginScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    // TODO: sambungkan ke supabase.auth.signInWithPassword lalu ke Beranda.
-    showBelumTersedia(context, 'Beranda');
+    // TODO: sambungkan ke supabase.auth.signInWithPassword sebelum ke Beranda.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -103,9 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onChanged: (v) => setState(() => _rememberMe = v),
                           semanticLabel: 'Remember me',
                         ),
-                        Expanded(
-                          child: Text('Remember me', style: smallStyle),
-                        ),
+                        Expanded(child: Text('Remember me', style: smallStyle)),
                         Flexible(
                           child: InkWell(
                             onTap: () =>
