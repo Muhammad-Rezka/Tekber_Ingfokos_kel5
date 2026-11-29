@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
-import '../widgets/belum_tersedia.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/ingfokos_logo.dart';
 import '../widgets/outlined_lime_button.dart';
+import 'login_screen.dart';
 import 'sign_up_screen.dart';
 
 /// Layar 3: pilihan Log in / Sign Up.
@@ -24,7 +24,8 @@ class AuthScreen extends StatelessWidget {
           SizedBox(height: 74 * s),
           OutlinedLimeButton(
             label: 'Log in',
-            onPressed: () => showBelumTersedia(context, 'Log in'),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const LoginScreen())),
           ),
           SizedBox(height: 26 * s),
           OutlinedLimeButton(
