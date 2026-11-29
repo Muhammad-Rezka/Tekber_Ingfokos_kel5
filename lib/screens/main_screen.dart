@@ -43,6 +43,7 @@ class _MainScreenState extends State<MainScreen> {
               index: _tab,
               children: [
                 HomeScreen(
+                  aktif: _tab == 0,
                   onSearch: () => _pilihTab(1),
                   onOpenKos: _bukaDetail,
                 ),

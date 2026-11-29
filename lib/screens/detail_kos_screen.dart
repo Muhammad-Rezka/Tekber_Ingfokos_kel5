@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../data/kos_repository.dart';
 import '../models/kos.dart';
 import '../widgets/belum_tersedia.dart';
+import '../widgets/gagal_muat.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/kos/detail_header.dart';
 import '../widgets/kos/detail_info.dart';
@@ -28,7 +29,7 @@ class DetailKosScreen extends StatefulWidget {
 }
 
 class _DetailKosScreenState extends State<DetailKosScreen> {
-  late final _kos = widget.repository.getById(widget.kosId);
+  late Future<Kos?> _kos = widget.repository.getById(widget.kosId);
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +49,7 @@ class _DetailKosScreenState extends State<DetailKosScreen> {
                     child: CircularProgressIndicator(color: kLime),
                   );
                 }
-                return _isi(context, snapshot.data);
+                return _isi(context, snapshot);
               },
             ),
           ),
@@ -66,7 +67,8 @@ class _DetailKosScreenState extends State<DetailKosScreen> {
     );
   }
 
-  Widget _isi(BuildContext context, Kos? kos) {
+  Widget _isi(BuildContext context, AsyncSnapshot<Kos?> snapshot) {
+    final kos = snapshot.data;
     final s = uiScale(context);
     // Jarak di Figma diukur dari tepi atas layar, termasuk status bar.
     final top = 44 * s - MediaQuery.paddingOf(context).top;
@@ -82,7 +84,13 @@ class _DetailKosScreenState extends State<DetailKosScreen> {
           child: const DetailHeader(),
         ),
         SizedBox(height: 42 * s),
-        if (kos == null)
+        if (snapshot.hasError)
+          GagalMuat(
+            onCobaLagi: () => setState(() {
+              _kos = widget.repository.getById(widget.kosId);
+            }),
+          )
+        else if (kos == null)
           const Center(
             child: Text(
               'Kos tidak ditemukan',

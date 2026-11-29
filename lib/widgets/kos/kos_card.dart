@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../models/kos.dart';
+import 'gambar_kos.dart';
 import 'harga_promo.dart';
 import 'kos_badge.dart';
 
@@ -74,7 +75,7 @@ class KosCard extends StatelessWidget {
                   right: 0,
                   top: 0,
                   height: 117,
-                  child: Image.asset(kos.foto.first, fit: BoxFit.cover),
+                  child: GambarKos(kos.foto.firstOrNull),
                 ),
                 Positioned(
                   left: 7.5,

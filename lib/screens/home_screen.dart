@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../data/kos_repository.dart';
 import '../models/kos.dart';
 import '../widgets/belum_tersedia.dart';
+import '../widgets/gagal_muat.dart';
 import '../widgets/kos/deals_section.dart';
 import '../widgets/kos/home_header.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
@@ -16,11 +17,15 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.onSearch,
     required this.onOpenKos,
+    this.aktif = true,
     this.repository = const KosRepository(),
   });
 
   final VoidCallback onSearch;
   final ValueChanged<Kos> onOpenKos;
+
+  /// false saat tab lain yang tampil.
+  final bool aktif;
   final KosRepository repository;
 
   @override
@@ -28,11 +33,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final _data = (
-    widget.repository.getNamaPengguna(),
-    widget.repository.getDeals(),
-    widget.repository.getRekomendasi(),
-  ).wait;
+  late Future<String> _nama = widget.repository.getNamaPengguna();
+  late Future<(List<Kos>, List<Kos>)> _kos = _muatKos();
+
+  Future<(List<Kos>, List<Kos>)> _muatKos() =>
+      (widget.repository.getDeals(), widget.repository.getRekomendasi()).wait;
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Nama bisa saja baru diubah di Detail Profile.
+    if (widget.aktif && !oldWidget.aktif) {
+      _nama = widget.repository.getNamaPengguna();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,30 +54,32 @@ class _HomeScreenState extends State<HomeScreen> {
     // Jarak di Figma diukur dari tepi atas layar, termasuk status bar.
     final top = 69 * s - MediaQuery.paddingOf(context).top;
     return FutureBuilder(
-      future: _data,
+      future: _kos,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Center(
-            child: Text(
-              'Data kos gagal dimuat',
-              style: TextStyle(color: Colors.white),
-            ),
-          );
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator(color: kLime));
         }
         final data = snapshot.data;
         if (data == null) {
-          return const Center(child: CircularProgressIndicator(color: kLime));
+          return GagalMuat(
+            onCobaLagi: () => setState(() {
+              _kos = _muatKos();
+            }),
+          );
         }
-        final (nama, deals, rekomendasi) = data;
+        final (deals, rekomendasi) = data;
         return ListView(
           padding: EdgeInsets.only(
             top: top < 8 ? 8 : top,
             bottom: KosBottomNav.heightFor(context),
           ),
           children: [
-            HomeHeader(
-              nama: nama,
-              onChat: () => showBelumTersedia(context, 'Chat'),
+            FutureBuilder(
+              future: _nama,
+              builder: (context, nama) => HomeHeader(
+                nama: nama.data ?? 'Pengguna',
+                onChat: () => showBelumTersedia(context, 'Chat'),
+              ),
             ),
             SizedBox(height: 22 * s),
             Padding(

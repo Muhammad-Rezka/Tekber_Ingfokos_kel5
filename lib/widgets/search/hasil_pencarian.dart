@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../models/kos.dart';
+import '../gagal_muat.dart';
 import '../kos/kos_card.dart';
 
 /// Hasil pencarian dalam grid 2 kolom.
@@ -32,12 +33,7 @@ class HasilPencarian extends StatelessWidget {
           return const Center(child: CircularProgressIndicator(color: kLime));
         }
         if (snapshot.hasError) {
-          return Center(
-            child: TextButton(
-              onPressed: onCobaLagi,
-              child: Text('Gagal memuat. Coba lagi', style: teks),
-            ),
-          );
+          return GagalMuat(onCobaLagi: onCobaLagi);
         }
         final daftar = snapshot.data ?? const <Kos>[];
         final sisi = 43 * s;
