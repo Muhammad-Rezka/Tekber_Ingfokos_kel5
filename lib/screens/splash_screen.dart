@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'ingfokos_widgets.dart';
-import 'welcomescreen.dart';
+import '../core/theme.dart';
+import '../widgets/glow_background.dart';
+import '../widgets/ingfokos_logo.dart';
+import 'welcome_screen.dart';
 
 /// Layar 1: splash, otomatis pindah ke Welcome setelah 2 detik.
 class SplashScreen extends StatefulWidget {
