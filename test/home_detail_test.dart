@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Pencarian popular'), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-Profil')));
     await tester.pumpAndSettle();
-    expect(find.text('Halaman Profil belum tersedia'), findsOneWidget);
+    expect(find.text('Detail Profile'), findsOneWidget);
   });
 
   testWidgets('Kartu membuka detail; Sewa Kamar aktif jika lengkap', (
@@ -88,6 +88,6 @@ void main() {
 
     await tester.tap(find.byKey(const Key('nav-Profil')));
     await tester.pumpAndSettle();
-    expect(find.text('Halaman Profil belum tersedia'), findsOneWidget);
+    expect(find.text('Detail Profile'), findsOneWidget);
   });
 }
