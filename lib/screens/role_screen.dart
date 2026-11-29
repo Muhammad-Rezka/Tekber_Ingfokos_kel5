@@ -5,6 +5,7 @@ import '../widgets/back_circle_button.dart';
 import '../widgets/belum_tersedia.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/outlined_lime_button.dart';
+import 'main_screen.dart';
 
 /// Layar pilih peran setelah Sign Up.
 class RoleScreen extends StatelessWidget {
@@ -43,7 +44,10 @@ class RoleScreen extends StatelessWidget {
             SizedBox(height: 38 * s),
             OutlinedLimeButton(
               label: 'User',
-              onPressed: () => showBelumTersedia(context, 'Beranda'),
+              onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const MainScreen()),
+                (_) => false,
+              ),
             ),
             SizedBox(height: 26.5 * s),
             OutlinedLimeButton(
