@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekber_pertama/screens/auth_screen.dart';
 import 'package:tekber_pertama/screens/login_screen.dart';
+import 'package:tekber_pertama/screens/main_screen.dart';
 import 'package:tekber_pertama/screens/sign_up_screen.dart';
 
 void main() {
@@ -41,13 +42,16 @@ void main() {
 
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(find.text('Email wajib diisi'), findsNothing);
-    expect(find.text('Beranda belum tersedia'), findsOneWidget);
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+  });
 
-    // SnackBar di bawah layar menutupi footer, tutup dulu.
+  testWidgets('Tautan di bawah Log in membuka Sign Up', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     final create = find.text('Create an account');
-    ScaffoldMessenger.of(tester.element(create)).removeCurrentSnackBar();
-    await tester.pumpAndSettle();
     await tester.ensureVisible(create);
     await tester.tap(create);
     await tester.pumpAndSettle();
