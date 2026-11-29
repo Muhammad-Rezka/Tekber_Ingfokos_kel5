@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../core/validators.dart';
+import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/back_circle_button.dart';
-import '../widgets/belum_tersedia.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/outlined_lime_button.dart';
 import '../widgets/social_buttons.dart';
 import '../widgets/terms_checkbox.dart';
+import 'login_screen.dart';
 import 'role_screen.dart';
 
 /// Layar Sign Up. Baru validasi isian; belum membuat akun di Supabase.
@@ -112,21 +113,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   SizedBox(height: 37 * s),
                   const SocialButtons(),
                   SizedBox(height: 12 * s),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'Already have an account?',
-                          style: _footerStyle(s, Colors.white),
-                        ),
-                        TextButton(
-                          onPressed: () => showBelumTersedia(context, 'Log in'),
-                          child: Text('Log in', style: _footerStyle(s, kLime)),
-                        ),
-                      ],
+                  AuthFooterLink(
+                    question: 'Already have an account?',
+                    action: 'Log in',
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
                     ),
                   ),
                   SizedBox(height: 24 * s),
@@ -138,7 +129,4 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
-
-  TextStyle _footerStyle(double s, Color color) =>
-      TextStyle(fontFamily: kFontJakarta, color: color, fontSize: 14.4 * s);
 }
