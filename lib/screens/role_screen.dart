@@ -28,7 +28,11 @@ class RoleScreen extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Padding(
                 padding: EdgeInsets.only(left: 47.8 * s),
-                child: const BackCircleButton(),
+                // Setelah Sign Up tidak ada halaman sebelumnya.
+                child: Visibility.maintain(
+                  visible: Navigator.of(context).canPop(),
+                  child: const BackCircleButton(),
+                ),
               ),
             ),
             SizedBox(height: 221 * s),
