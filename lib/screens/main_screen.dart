@@ -4,9 +4,10 @@ import '../core/theme.dart';
 import '../models/kos.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
+import '../widgets/profil/halaman_profil.dart';
 import 'detail_kos_screen.dart';
 import 'home_screen.dart';
-import 'placeholder_screen.dart';
+import 'profile_screen.dart';
 import 'search_screen.dart';
 
 /// Kerangka tiga tab: Home, Search, Profil.
@@ -32,7 +33,9 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return GlowBackground(
-      spots: const [GlowSpot(Alignment(0.75, -1.05), kOrangeGlow)],
+      spots: _tab == 2
+          ? glowProfil
+          : const [GlowSpot(Alignment(0.75, -1.05), kOrangeGlow)],
       child: Stack(
         children: [
           Positioned.fill(
@@ -44,7 +47,7 @@ class _MainScreenState extends State<MainScreen> {
                   onOpenKos: _bukaDetail,
                 ),
                 SearchScreen(aktif: _tab == 1, onOpenKos: _bukaDetail),
-                const PlaceholderScreen(judul: 'Profil'),
+                ProfileScreen(onPilihTab: _pilihTab),
               ],
             ),
           ),

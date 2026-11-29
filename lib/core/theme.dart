@@ -29,6 +29,13 @@ const Color kCalendarButton = Color(0xFF3C72DC);
 const Color kNavTop = Color(0xFFAAA8A8);
 const Color kDivider = Color(0x40FFFFFF);
 
+// Halaman Profil
+const Color kMenuBlue = Color(0xFFB3C9FF);
+const Color kMenuText = Color(0xFFCBCBCB);
+const Color kLimeDeep = Color(0xFF527704);
+const Color kCardBorder = Color(0xFF4A4A4A);
+const Color kSwitchDisabled = Color(0xADDFDFDD);
+
 const double kRadiusField = 5.3;
 const double kRadiusCard = 8.7;
 const double kRadiusDeals = 27;
