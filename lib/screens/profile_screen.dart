@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../core/theme.dart';
 import '../data/profil_repository.dart';
 import '../models/profil.dart';
+import '../widgets/gagal_muat.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
 import '../widgets/profil/dialog_keluar.dart';
 import '../widgets/profil/menu_profil.dart';
@@ -32,14 +33,16 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<Profil> _profil = widget.repository.getProfil();
 
+  void _muatUlang() => setState(() {
+    _profil = widget.repository.getProfil();
+  });
+
   Future<void> _buka(Widget halaman) async {
     final tab = await Navigator.of(context)
         .push<int>(MaterialPageRoute(builder: (_) => halaman));
     if (!mounted) return;
     // Muat ulang, siapa tahu profil baru disimpan.
-    setState(() {
-      _profil = widget.repository.getProfil();
-    });
+    _muatUlang();
     if (tab != null) widget.onPilihTab(tab);
   }
 
@@ -63,6 +66,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       future: _profil,
       builder: (context, snapshot) {
         final profil = snapshot.data;
+        if (snapshot.hasError) {
+          // Log Out tetap tersedia walaupun profil tidak bisa dimuat.
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GagalMuat(onCobaLagi: _muatUlang),
+              TextButton(
+                onPressed: _keluar,
+                style: TextButton.styleFrom(foregroundColor: kMenuText),
+                child: const Text('Log Out'),
+              ),
+            ],
+          );
+        }
         if (profil == null) {
           return const Center(child: CircularProgressIndicator(color: kLime));
         }

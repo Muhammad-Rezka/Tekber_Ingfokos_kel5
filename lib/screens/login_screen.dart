@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../core/validators.dart';
+import '../data/auth_repository.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/back_circle_button.dart';
@@ -13,7 +14,7 @@ import '../widgets/social_buttons.dart';
 import 'main_screen.dart';
 import 'sign_up_screen.dart';
 
-/// Layar Log in. Baru validasi isian; belum masuk lewat Supabase.
+/// Layar Log in dengan email dan password.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -26,6 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _rememberMe = false;
+  bool _memproses = false;
 
   @override
   void dispose() {
@@ -34,10 +36,19 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (_memproses || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    // TODO: sambungkan ke supabase.auth.signInWithPassword sebelum ke Beranda.
+    setState(() => _memproses = true);
+    try {
+      await const AuthRepository().masuk(_email.text.trim(), _password.text);
+    } on Exception catch (galat) {
+      if (!mounted) return;
+      setState(() => _memproses = false);
+      tampilkanPesan(context, pesanGalat(galat));
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainScreen()),
       (_) => false,
@@ -126,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     SizedBox(height: 28 * s),
                     OutlinedLimeButton(
-                      label: 'Log in',
+                      label: _memproses ? 'Memproses...' : 'Log in',
                       onPressed: _submit,
                       width: 340,
                       height: 48,

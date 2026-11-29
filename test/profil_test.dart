@@ -25,8 +25,6 @@ Future<void> bukaProfil(WidgetTester tester) async {
 }
 
 void main() {
-  setUp(ProfilRepository.reset);
-
   test('format dan validasi profil', () {
     expect(formatTanggalPanjang(DateTime(2005, 8, 19)), '19 Agustus 2005');
     expect(validatePhone(''), isNull);

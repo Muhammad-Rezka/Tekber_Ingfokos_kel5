@@ -1,47 +1,41 @@
-import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../main.dart';
 import '../models/privasi.dart';
 import '../models/profil.dart';
+import 'auth_repository.dart';
 
-final _profilAwal = Profil(
-  namaLengkap: 'Kelompok 4',
-  email: 'kelompok4@gmail.com',
-  jenisKelamin: 'Perempuan',
-  tanggalLahir: DateTime(2005, 8, 19),
-  pekerjaan: 'Mahasiswa',
-  namaKampus: 'Universitas Airlangga',
-  status: 'Belum Kawin',
-  kontakDarurat: '082212345678',
-);
-
-/// Pintu akses data profil. Saat ini masih data contoh di memori.
-/// Ganti isi kelas ini saat data diambil dari tabel `profil` di Supabase.
+/// Profil pengguna yang sedang masuk, dari tabel `profil` di Supabase.
 class ProfilRepository {
   const ProfilRepository();
 
-  static Profil _profil = _profilAwal;
-  static final Map<Privasi, bool> _privasi = {
-    for (final p in Privasi.values) p: true,
-  };
+  // Sesi yang habis harus menjadi Exception agar layar bisa menampilkannya.
+  String get _id =>
+      supabase.auth.currentUser?.id ?? (throw AuthSessionMissingException());
 
-  @visibleForTesting
-  static void reset() {
-    _profil = _profilAwal;
-    for (final p in Privasi.values) {
-      _privasi[p] = true;
-    }
+  Future<Map<String, dynamic>> _baris() =>
+      supabase.from('profil').select().eq('id', _id).single();
+
+  Future<Profil> getProfil() async => Profil.dariBaris(await _baris());
+
+  Future<void> simpanProfil(Profil profil) => _ubah(profil.keBaris());
+
+  Future<Map<Privasi, bool>> getPrivasi() async {
+    final baris = await _baris();
+    return {
+      for (final p in Privasi.values)
+        p: p.kolom == null || baris[p.kolom] as bool,
+    };
   }
-
-  Future<Profil> getProfil() async => _profil;
-
-  Future<void> simpanProfil(Profil profil) async => _profil = profil;
-
-  Future<Map<Privasi, bool>> getPrivasi() async => Map.of(_privasi);
 
   Future<void> setPrivasi(Privasi privasi, bool tampil) async {
-    if (!privasi.wajib) _privasi[privasi] = tampil;
+    final kolom = privasi.kolom;
+    if (kolom != null) await _ubah({kolom: tampil});
   }
 
-  /// TODO: panggil supabase.auth.signOut() setelah Log in tersambung.
-  Future<void> keluar() async {}
+  Future<void> keluar() => const AuthRepository().keluar();
+
+  // `single` membuat galat muncul jika tidak ada baris yang berubah.
+  Future<void> _ubah(Map<String, dynamic> nilai) =>
+      supabase.from('profil').update(nilai).eq('id', _id).select('id').single();
 }

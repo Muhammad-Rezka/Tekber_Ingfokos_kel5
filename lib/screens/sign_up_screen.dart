@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../core/validators.dart';
+import '../data/auth_repository.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/back_circle_button.dart';
+import '../widgets/belum_tersedia.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/outlined_lime_button.dart';
 import '../widgets/social_buttons.dart';
@@ -12,7 +14,7 @@ import '../widgets/terms_checkbox.dart';
 import 'login_screen.dart';
 import 'role_screen.dart';
 
-/// Layar Sign Up. Baru validasi isian; belum membuat akun di Supabase.
+/// Layar Sign Up; membuat akun baru.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -25,6 +27,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _memproses = false;
 
   @override
   void dispose() {
@@ -34,11 +37,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (_memproses || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const RoleScreen()));
+    setState(() => _memproses = true);
+    final bool langsungMasuk;
+    try {
+      langsungMasuk = await const AuthRepository().daftar(
+        nama: _name.text.trim(),
+        email: _email.text.trim(),
+        password: _password.text,
+      );
+    } on Exception catch (galat) {
+      if (!mounted) return;
+      setState(() => _memproses = false);
+      tampilkanPesan(context, pesanGalat(galat));
+      return;
+    }
+    if (!mounted) return;
+    if (langsungMasuk) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const RoleScreen()),
+        (_) => false,
+      );
+    } else {
+      tampilkanPesan(context, 'Cek email untuk konfirmasi, lalu Log in.');
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    }
   }
 
   @override
@@ -101,7 +128,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const TermsCheckbox(),
                   SizedBox(height: 16 * s),
                   OutlinedLimeButton(
-                    label: 'Create an account',
+                    label: _memproses ? 'Memproses...' : 'Create an account',
                     onPressed: _submit,
                     width: 340,
                     height: 48,
