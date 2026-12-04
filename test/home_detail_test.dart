@@ -55,6 +55,8 @@ void main() {
     ukuran(tester, const Size(412, 915));
     await tester.pumpWidget(const MaterialApp(home: MainScreen()));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Kost Omah Bunda Baitussalam A'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kost Omah Bunda Baitussalam A'));
     await tester.pumpAndSettle();
     expect(find.byType(DetailKosScreen), findsOneWidget);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../data/kos_repository.dart';
+import '../data/matchmaking_repository.dart';
 import '../models/kos.dart';
 import '../widgets/belum_tersedia.dart';
 import '../widgets/gagal_muat.dart';
@@ -10,6 +11,8 @@ import '../widgets/kos/home_header.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
 import '../widgets/kos/kos_list.dart';
 import '../widgets/kos/search_field.dart';
+import '../widgets/matchmaking/banner_matchmaking.dart';
+import 'matchmaking_screen.dart';
 
 /// Isi tab Home; latar dan navigasi disediakan MainScreen.
 class HomeScreen extends StatefulWidget {
@@ -89,7 +92,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: SearchField(onTap: widget.onSearch),
               ),
             ),
-            SizedBox(height: 59 * s),
+            SizedBox(height: 30 * s),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 36 * s),
+              child: BannerMatchmaking(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => MatchmakingScreen(
+                      repository: MatchmakingRepository(kos: widget.repository),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 36 * s),
             DealsSection(daftar: deals, onOpenKos: widget.onOpenKos),
             SizedBox(height: 27 * s),
             Padding(
