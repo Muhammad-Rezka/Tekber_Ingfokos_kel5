@@ -36,6 +36,11 @@ const Color kLimeDeep = Color(0xFF527704);
 const Color kCardBorder = Color(0xFF4A4A4A);
 const Color kSwitchDisabled = Color(0xADDFDFDD);
 
+// Halaman Matchmaking
+const Color kMatchGlow = Color(0xFF8A6A9A);
+const Color kMatchUngu = Color(0xFF451D58);
+const Color kMatchTeks = Color(0xFF3C005B);
+
 const double kRadiusField = 5.3;
 const double kRadiusCard = 8.7;
 const double kRadiusDeals = 27;
