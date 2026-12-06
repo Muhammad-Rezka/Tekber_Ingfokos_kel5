@@ -17,11 +17,10 @@ class DealsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = uiScale(context);
-    final radius = BorderRadius.horizontal(
-      left: Radius.circular(kRadiusDeals * s),
-    );
+    final radius = BorderRadius.circular(kRadiusDeals * s);
     return Container(
-      margin: EdgeInsets.only(left: 35 * s),
+      // Sama dengan banner Matchmaking, supaya kotak berada di tengah.
+      margin: EdgeInsets.symmetric(horizontal: 36 * s),
       padding: EdgeInsets.only(top: 10 * s, bottom: 18 * s),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
