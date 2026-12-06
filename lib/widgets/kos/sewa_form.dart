@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../data/pengajuan_repository.dart';
 import '../../models/durasi_sewa.dart';
 import '../belum_tersedia.dart';
 import 'durasi_dropdown.dart';
 import 'kalender_dialog.dart';
 import 'kolom_sewa.dart';
 
-/// Pilihan tanggal dan durasi. Pemesanan belum dibuat.
+/// Pilihan tanggal dan durasi, lalu mengajukan sewa ke database.
 class SewaForm extends StatefulWidget {
-  const SewaForm({super.key});
+  const SewaForm({
+    super.key,
+    required this.kosId,
+    this.repository = const PengajuanRepository(),
+  });
+
+  final String kosId;
+  final PengajuanRepository repository;
 
   @override
   State<SewaForm> createState() => _SewaFormState();
@@ -19,6 +27,33 @@ class SewaForm extends StatefulWidget {
 class _SewaFormState extends State<SewaForm> {
   DateTime? _tanggal;
   DurasiSewa? _durasi;
+  bool _mengirim = false;
+
+  Future<void> _ajukan() async {
+    final tanggal = _tanggal;
+    final durasi = _durasi;
+    if (tanggal == null || durasi == null) return;
+    setState(() => _mengirim = true);
+    try {
+      await widget.repository.tambah(
+        kosId: widget.kosId,
+        tanggalMulai: tanggal,
+        durasi: durasi,
+      );
+      if (!mounted) return;
+      setState(() {
+        _tanggal = null;
+        _durasi = null;
+      });
+      tampilkanPesan(context, 'Pengajuan terkirim. Lihat di Riwayat Pengajuan.');
+    } on Exception {
+      if (mounted) {
+        tampilkanPesan(context, 'Pengajuan gagal dikirim. Coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _mengirim = false);
+    }
+  }
 
   Future<void> _pilihTanggal() async {
     final hasil = await showDialog<DateTime>(
@@ -67,9 +102,7 @@ class _SewaFormState extends State<SewaForm> {
             width: double.infinity,
             height: 31 * s,
             child: FilledButton(
-              onPressed: lengkap
-                  ? () => showBelumTersedia(context, 'Fitur pemesanan')
-                  : null,
+              onPressed: lengkap && !_mengirim ? _ajukan : null,
               style: FilledButton.styleFrom(
                 backgroundColor: kLime,
                 foregroundColor: kOnLime,

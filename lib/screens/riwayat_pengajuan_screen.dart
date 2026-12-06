@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../widgets/profil/daftar_pengajuan.dart';
 import '../widgets/profil/halaman_profil.dart';
 import '../widgets/profil/tombol_hijau.dart';
 
-/// Daftar pengajuan sewa. Belum ada data, jadi tampil keadaan kosong.
+/// Daftar pengajuan sewa; tampil keadaan kosong bila belum ada.
 class RiwayatPengajuanScreen extends StatelessWidget {
   const RiwayatPengajuanScreen({super.key});
 
@@ -16,7 +17,13 @@ class RiwayatPengajuanScreen extends StatelessWidget {
     final s = uiScale(context);
     return HalamanProfil(
       judul: 'Riwayat Pengajuan',
-      isi: [
+      isi: [DaftarPengajuan(kosong: _kosong(context, s))],
+    );
+  }
+
+  Widget _kosong(BuildContext context, double s) {
+    return Column(
+      children: [
         SizedBox(height: 183 * s),
         Center(
           child: Image.asset(

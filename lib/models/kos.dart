@@ -27,7 +27,26 @@ class Kos {
     this.terdekat = const [],
   });
 
-  /// Dari satu baris tabel `kos`.
+  /// Kolom yang diambil dari `kos` beserta foto dan fasilitasnya.
+  static const kolom =
+      '*,kos_foto(url,urutan),kos_fasilitas(fasilitas(nama,kategori))';
+
+  /// Url foto dari relasi `kos_foto`, urut sesuai kolom `urutan`.
+  static List<String> fotoDari(Object? relasi) {
+    final baris = [...?(relasi as List?)]
+      ..sort((a, b) => (a['urutan'] as int).compareTo(b['urutan'] as int));
+    return [for (final b in baris) b['url'] as String];
+  }
+
+  /// Nama fasilitas dari relasi `kos_fasilitas` pada satu kategori. Tabel itu
+  /// tidak punya urutan, jadi hasilnya diurut abjad.
+  static List<String> _fasilitasDari(Object? relasi, String kategori) => [
+    for (final b in [...?(relasi as List?)])
+      if (b['fasilitas']['kategori'] == kategori)
+        b['fasilitas']['nama'] as String,
+  ]..sort();
+
+  /// Dari satu baris `kos` yang diambil dengan [kolom].
   factory Kos.dariBaris(Map<String, dynamic> baris) {
     List<String> daftar(String kolom) =>
         List<String>.from(baris[kolom] as List);
@@ -42,10 +61,10 @@ class Kos {
       kapasitas: baris['kapasitas'] as int,
       rating: (baris['rating'] as num).toDouble(),
       sisaKamar: baris['sisa_kamar'] as int?,
-      foto: daftar('foto'),
+      foto: fotoDari(baris['kos_foto']),
       peraturan: daftar('peraturan'),
-      fasilitasKamar: daftar('fasilitas_kamar'),
-      fasilitasKamarMandi: daftar('fasilitas_kamar_mandi'),
+      fasilitasKamar: _fasilitasDari(baris['kos_fasilitas'], 'kamar'),
+      fasilitasKamarMandi: _fasilitasDari(baris['kos_fasilitas'], 'kamar_mandi'),
       terdekat: daftar('terdekat'),
     );
   }

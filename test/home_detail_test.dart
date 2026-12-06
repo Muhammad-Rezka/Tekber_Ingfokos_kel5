@@ -5,6 +5,8 @@ import 'package:tekber_pertama/data/kos_repository.dart';
 import 'package:tekber_pertama/screens/detail_kos_screen.dart';
 import 'package:tekber_pertama/screens/main_screen.dart';
 
+import 'support/supabase_palsu.dart';
+
 void ukuran(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -86,7 +88,15 @@ void main() {
 
     await tester.tap(sewa);
     await tester.pump();
-    expect(find.text('Fitur pemesanan belum tersedia'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Pengajuan terkirim'), findsOneWidget);
+    final pengajuan = server.tabel['pengajuan_sewa']!.single;
+    expect(pengajuan['kos_id'], 'omah-bunda');
+    expect(pengajuan['durasi_bulan'], 3);
+    expect(aktif(), isFalse);
+    // Tunggu SnackBar hilang supaya tidak menutupi navigasi bawah.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('nav-Profil')));
     await tester.pumpAndSettle();

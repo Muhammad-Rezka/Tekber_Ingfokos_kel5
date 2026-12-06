@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../data/matchmaking_repository.dart';
+import '../data/preferensi_repository.dart';
 import '../models/kos.dart';
 import '../models/preferensi_matchmaking.dart';
+import '../widgets/belum_tersedia.dart';
 import '../widgets/glow_background.dart';
 import '../widgets/matchmaking/chip_pilihan.dart';
 import '../widgets/matchmaking/tombol_lanjut.dart';
@@ -20,9 +22,11 @@ class MatchmakingScreen extends StatefulWidget {
   const MatchmakingScreen({
     super.key,
     this.repository = const MatchmakingRepository(),
+    this.preferensi = const PreferensiRepository(),
   });
 
   final MatchmakingRepository repository;
+  final PreferensiRepository preferensi;
 
   @override
   State<MatchmakingScreen> createState() => _MatchmakingScreenState();
@@ -41,6 +45,32 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
   Kepribadian? _kepribadian;
   IntensitasKegiatan? _intensitas;
   final _kegiatan = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _muatTersimpan();
+  }
+
+  /// Mengisi pilihan dari jawaban tersimpan. Gagal memuat tidak mengganggu tes.
+  Future<void> _muatTersimpan() async {
+    try {
+      final p = await widget.preferensi.ambil();
+      if (p == null || !mounted) return;
+      setState(() {
+        _gender = p.gender;
+        _fasilitasPribadi.addAll(p.fasilitasPribadi);
+        _fasilitasBersama.addAll(p.fasilitasBersama);
+        _tipeKamar = p.tipeKamar;
+        _jamTidur = p.jamTidur;
+        _kepribadian = p.kepribadian;
+        _intensitas = p.intensitas;
+        _kegiatan.addAll(p.kegiatan);
+      });
+    } on Exception {
+      // Tes tetap bisa diisi dari awal.
+    }
+  }
 
   @override
   void dispose() {
@@ -70,6 +100,12 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
       intensitas: _intensitas,
       kegiatan: {..._kegiatan},
     );
+    try {
+      await widget.preferensi.simpan(preferensi);
+    } on Exception {
+      if (mounted) tampilkanPesan(context, 'Preferensi belum tersimpan.');
+    }
+    if (!mounted) return;
     // true: pengguna memilih kembali ke Home dari layar hasil.
     final keHome = await Navigator.of(context).push<bool>(
       MaterialPageRoute(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../data/kabar_kos_repository.dart';
 import '../data/kos_repository.dart';
+import '../data/ulasan_repository.dart';
 import '../models/kos.dart';
 import '../widgets/belum_tersedia.dart';
 import '../widgets/gagal_muat.dart';
@@ -10,8 +12,10 @@ import '../widgets/kos/detail_header.dart';
 import '../widgets/kos/detail_info.dart';
 import '../widgets/kos/foto_kos.dart';
 import '../widgets/kos/info_list.dart';
+import '../widgets/kos/kabar_kos_section.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
 import '../widgets/kos/sewa_form.dart';
+import '../widgets/kos/ulasan_section.dart';
 
 /// Detail satu kos. Menutup dengan indeks tab bila navigasi bawah diketuk.
 class DetailKosScreen extends StatefulWidget {
@@ -19,10 +23,14 @@ class DetailKosScreen extends StatefulWidget {
     super.key,
     required this.kosId,
     this.repository = const KosRepository(),
+    this.kabar = const KabarKosRepository(),
+    this.ulasan = const UlasanRepository(),
   });
 
   final String kosId;
   final KosRepository repository;
+  final KabarKosRepository kabar;
+  final UlasanRepository ulasan;
 
   @override
   State<DetailKosScreen> createState() => _DetailKosScreenState();
@@ -110,7 +118,7 @@ class _DetailKosScreenState extends State<DetailKosScreen> {
                   onChat: () => showBelumTersedia(context, 'Chat'),
                 ),
                 SizedBox(height: 12 * s),
-                const SewaForm(),
+                SewaForm(kosId: kos.id),
                 SizedBox(height: 28 * s),
                 InfoList(judul: 'Peraturan khusus', butir: kos.peraturan),
                 SizedBox(height: 20 * s),
@@ -132,6 +140,10 @@ class _DetailKosScreenState extends State<DetailKosScreen> {
                     ),
                   ],
                 ),
+                SizedBox(height: 28 * s),
+                KabarKosSection(kosId: kos.id, repository: widget.kabar),
+                SizedBox(height: 28 * s),
+                UlasanSection(kosId: kos.id, repository: widget.ulasan),
                 SizedBox(height: 24 * s),
               ],
             ),

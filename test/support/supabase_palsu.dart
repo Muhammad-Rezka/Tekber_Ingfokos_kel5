@@ -109,6 +109,7 @@ class SupabasePalsu {
       'ulasan': [],
       'preferensi_pengguna': [],
       'preferensi_fasilitas': [],
+      'pengajuan_sewa': [],
     };
     penghuni = false;
     _nomor = 0;
@@ -140,7 +141,7 @@ class SupabasePalsu {
         final id = r.url.queryParameters['id']?.replaceFirst('eq.', '');
         return _json([
           for (final baris in kos)
-            if (id == null || baris['id'] == id) baris,
+            if (id == null || baris['id'] == id) _denganRelasi(baris),
         ]);
       case '/rest/v1/profil':
         final baris = profil;
@@ -158,6 +159,28 @@ class SupabasePalsu {
     final nama = r.url.path.replaceFirst('/rest/v1/', '');
     if (tabel.containsKey(nama)) return _tabel(nama, r);
     return _json({'message': 'tidak dikenal'}, 404);
+  }
+
+  /// Fixture menyimpan foto dan fasilitas sebagai array; database asli
+  /// mengembalikannya sebagai relasi kos_foto dan kos_fasilitas.
+  Map<String, dynamic> _denganRelasi(Map<String, dynamic>? baris) {
+    if (baris == null) return {};
+    Map<String, dynamic> fasilitas(String nama, String kategori) => {
+      'fasilitas': {'nama': nama, 'kategori': kategori},
+    };
+    return {
+      ...baris,
+      'kos_foto': [
+        for (final (i, url) in (baris['foto'] as List).indexed)
+          {'url': url, 'urutan': i},
+      ],
+      'kos_fasilitas': [
+        for (final n in baris['fasilitas_kamar'] as List)
+          fasilitas(n as String, 'kamar'),
+        for (final n in baris['fasilitas_kamar_mandi'] as List)
+          fasilitas(n as String, 'kamar_mandi'),
+      ],
+    };
   }
 
   /// Filter eq. dan in. dari query PostgREST; parameter lain diabaikan.
@@ -189,6 +212,11 @@ class SupabasePalsu {
         final konflik = r.url.queryParameters['on_conflict'];
         for (final m in isi is List ? isi : [isi]) {
           final baru = Map<String, dynamic>.from(m as Map);
+          if (nama == 'pengajuan_sewa') {
+            baru['user_id'] ??= _idPengguna;
+            baru['status'] ??= 'menunggu';
+            baru['created_at'] = sekarang;
+          }
           if (nama == 'ulasan' || nama == 'preferensi_pengguna') {
             baru['user_id'] ??= _idPengguna;
           }
@@ -248,6 +276,17 @@ class SupabasePalsu {
                     'fasilitas': {'nama': namaFasilitas(pf['fasilitas_id'])},
                   },
             ],
+          },
+      ];
+    }
+    if (nama == 'pengajuan_sewa') {
+      hasil = [
+        for (final b in hasil)
+          {
+            ...b,
+            'kos': _denganRelasi(
+              kos.where((k) => k['id'] == b['kos_id']).firstOrNull,
+            ),
           },
       ];
     }

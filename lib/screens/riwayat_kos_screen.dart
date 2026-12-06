@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../widgets/profil/daftar_pengajuan.dart';
 import '../widgets/profil/halaman_profil.dart';
 
-/// Daftar kos yang pernah disewa. Belum ada data, jadi tampil keadaan kosong.
+/// Kos yang pernah atau sedang disewa (pengajuan disetujui atau selesai).
 class RiwayatKosScreen extends StatelessWidget {
   const RiwayatKosScreen({super.key});
 
@@ -14,6 +15,17 @@ class RiwayatKosScreen extends StatelessWidget {
     return HalamanProfil(
       judul: 'Riwayat Kos',
       isi: [
+        DaftarPengajuan(
+          saring: (p) => p.pernahDisewa,
+          kosong: _kosong(s, teks),
+        ),
+      ],
+    );
+  }
+
+  Widget _kosong(double s, TextStyle teks) {
+    return Column(
+      children: [
         SizedBox(height: 152 * s),
         Center(
           child: Image.asset(

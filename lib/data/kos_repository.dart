@@ -49,7 +49,7 @@ class KosRepository {
   Future<Kos?> getById(String id) async {
     final baris = await supabase
         .from('kos')
-        .select()
+        .select(Kos.kolom)
         .eq('id', id)
         .maybeSingle();
     return baris == null ? null : Kos.dariBaris(baris);
@@ -60,7 +60,7 @@ class KosRepository {
   Future<List<Kos>> _semua() async {
     final baris = await supabase
         .from('kos')
-        .select()
+        .select(Kos.kolom)
         .order('created_at', ascending: true)
         .order('id', ascending: true);
     return baris.map(Kos.dariBaris).toList();
