@@ -52,6 +52,53 @@ class PreferensiMatchmaking {
     this.kegiatan = const {},
   });
 
+  /// Dari baris `preferensi_pengguna` dan nama fasilitas di
+  /// `preferensi_fasilitas`. Lokasi tidak disimpan di database.
+  factory PreferensiMatchmaking.dariBaris(
+    Map<String, dynamic> baris,
+    Set<String> namaFasilitas,
+  ) {
+    T? pilih<T extends Enum>(List<T> nilai, String kolom) {
+      final nama = baris[kolom] as String?;
+      return nama == null ? null : nilai.byName(nama);
+    }
+
+    return PreferensiMatchmaking(
+      gender: pilih(JenisKos.values, 'jenis_kos_pilihan'),
+      tipeKamar: pilih(TipeKamar.values, 'tipe_kamar'),
+      jamTidur: pilih(JamTidur.values, 'jam_tidur'),
+      kepribadian: pilih(Kepribadian.values, 'gaya_sosial'),
+      intensitas: pilih(IntensitasKegiatan.values, 'intensitas_kegiatan'),
+      kegiatan: {...?(baris['kebiasaan_kamar'] as List?)?.cast<String>()},
+      fasilitasPribadi: {
+        for (final MapEntry(key: label, value: nama)
+            in pilihanFasilitasPribadi.entries)
+          if (namaFasilitas.containsAll(nama)) label,
+      },
+      fasilitasBersama: {
+        for (final label in pilihanFasilitasBersama)
+          if (namaFasilitas.contains(label)) label,
+      },
+    );
+  }
+
+  /// Kolom `preferensi_pengguna` yang diisi pengguna.
+  Map<String, dynamic> keBaris() => {
+    'jenis_kos_pilihan': gender?.name,
+    'tipe_kamar': tipeKamar?.name,
+    'jam_tidur': jamTidur?.name,
+    'gaya_sosial': kepribadian?.name,
+    'intensitas_kegiatan': intensitas?.name,
+    'kebiasaan_kamar': kegiatan.toList(),
+  };
+
+  /// Nama di tabel `fasilitas` untuk pilihan fasilitas pribadi dan bersama.
+  Set<String> get namaFasilitas => {
+    for (final label in fasilitasPribadi)
+      ...pilihanFasilitasPribadi[label] ?? [label],
+    ...fasilitasBersama,
+  };
+
   /// Label chip Lokasi -> kata yang dicari di `kos.terdekat`.
   static const pilihanLokasi = {
     'Masjid': ['masjid'],
@@ -89,8 +136,8 @@ class PreferensiMatchmaking {
   final Set<String> lokasi;
   final Set<String> fasilitasPribadi;
 
-  // TODO: Fasilitas Bersama, Tipe Kamar, dan seluruh pilihan roommate belum
-  // punya kolom di tabel `kos`, jadi hanya disimpan dan belum ikut skor.
+  // TODO: Fasilitas Bersama, Tipe Kamar, dan seluruh pilihan roommate sudah
+  // bisa disimpan lewat PreferensiRepository, tetapi belum ikut skor.
   final Set<String> fasilitasBersama;
   final TipeKamar? tipeKamar;
   final JamTidur? jamTidur;
