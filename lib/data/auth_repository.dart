@@ -36,6 +36,13 @@ class AuthRepository {
       // Sesi di perangkat sudah dihapus walaupun server tidak terjangkau.
     }
   }
+
+  /// Menghapus akun yang sedang masuk lewat fungsi `hapus_akun` di Supabase
+  /// (lihat supabase/hapus_akun.sql), lalu mengakhiri sesi di perangkat.
+  Future<void> hapusAkun() async {
+    await supabase.rpc('hapus_akun');
+    await keluar();
+  }
 }
 
 /// Pesan untuk pengguna dari galat Log in atau Sign Up.

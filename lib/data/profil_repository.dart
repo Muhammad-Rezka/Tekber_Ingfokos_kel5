@@ -35,6 +35,8 @@ class ProfilRepository {
 
   Future<void> keluar() => const AuthRepository().keluar();
 
+  Future<void> hapusAkun() => const AuthRepository().hapusAkun();
+
   // `single` membuat galat muncul jika tidak ada baris yang berubah.
   Future<void> _ubah(Map<String, dynamic> nilai) =>
       supabase.from('profil').update(nilai).eq('id', _id).select('id').single();

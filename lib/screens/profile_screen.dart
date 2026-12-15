@@ -6,6 +6,7 @@ import '../data/profil_repository.dart';
 import '../models/profil.dart';
 import '../widgets/gagal_muat.dart';
 import '../widgets/kos/kos_bottom_nav.dart';
+import '../widgets/profil/dialog_hapus_akun.dart';
 import '../widgets/profil/dialog_keluar.dart';
 import '../widgets/profil/menu_profil.dart';
 import 'auth_screen.dart';
@@ -53,6 +54,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AuthScreen()),
       (_) => false,
+    );
+  }
+
+  Future<void> _hapusAkun() async {
+    if (!await tanyaHapusAkun(context)) return;
+    if (!mounted) return;
+    final pesan = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          const Center(child: CircularProgressIndicator(color: kLime)),
+    );
+    try {
+      await widget.repository.hapusAkun();
+    } catch (_) {
+      if (!mounted) return;
+      navigator.pop(); // tutup indikator
+      pesan.showSnackBar(
+        const SnackBar(
+          content: Text('Akun gagal dihapus. Coba lagi nanti.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthScreen()),
+      (_) => false,
+    );
+    pesan.showSnackBar(
+      const SnackBar(content: Text('Akun berhasil dihapus.')),
     );
   }
 
@@ -160,6 +194,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   label: Text(
                     'Log Out   >',
+                    style: TextStyle(
+                      fontFamily: kFontJakarta,
+                      fontSize: 17.1 * s,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 4 * s),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: EdgeInsets.only(left: 24 * s),
+                child: TextButton.icon(
+                  onPressed: _hapusAkun,
+                  style: TextButton.styleFrom(
+                    foregroundColor: kHapusAkun,
+                    padding: EdgeInsets.symmetric(horizontal: 8 * s),
+                  ),
+                  icon: Icon(Icons.delete_outline_rounded, size: 31.6 * s),
+                  label: Text(
+                    'Hapus Akun   >',
                     style: TextStyle(
                       fontFamily: kFontJakarta,
                       fontSize: 17.1 * s,
